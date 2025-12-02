@@ -220,3 +220,40 @@ If you want, I can also:
 - Add a small PowerShell script to run database setup (`database/run-schema.ps1` already exists in the repo — I can wire a recommended command into README).
 
 If you'd like me to add the `.env.example` or wire the `run-schema.ps1` example command into the README, tell me and I'll apply that change.
+
+---
+
+## Docker & docker-compose (local)
+
+You can run the full stack (Postgres + backend + frontend) with Docker and `docker-compose`.
+
+1. Copy the example env file at the repo root to `.env` (do not commit this file):
+
+```powershell
+Copy-Item .env.example .env
+```
+
+2. Build and start everything:
+
+```powershell
+# from the repository root
+docker-compose up --build
+```
+
+This will:
+
+- Start a Postgres container (data persisted to a Docker volume `db-data`).
+- Build and run the backend image (listening on the port defined by `BACKEND_PORT`, default 5000).
+- Build and run the frontend image (listening on `FRONTEND_PORT`, default 3000).
+
+3. Stop and remove containers:
+
+```powershell
+docker-compose down
+```
+
+Notes:
+
+- The backend reads DB connection values from `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`. In the compose setup `DB_HOST` should be `db` so the backend can reach the Postgres service.
+- Keep your real secrets out of the repo; use the `.env` file or your host's secret management in production.
+- If you prefer building images separately, you can build each service in its folder with `docker build -t smartlinks-backend ./backend` and similar for frontend.

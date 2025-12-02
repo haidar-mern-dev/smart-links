@@ -140,3 +140,34 @@ or use the Vercel CLI/dashboard to deploy the frontend and set environment varia
 ## Need help?
 
 If something doesn't work, paste the browser console/network error and I can help troubleshoot CORS, cookie, or interceptor issues.
+
+---
+
+## Docker & docker-compose
+
+You can run the frontend as a Docker container or as part of the repository-level `docker-compose` setup.
+
+1. Copy the example env to `.env` in the repository root (do not commit):
+
+```powershell
+Copy-Item ..\..\.env.example .env
+```
+
+2. Build and start with docker-compose (from repo root):
+
+```powershell
+docker-compose up --build
+```
+
+3. Or build only the frontend image locally:
+
+```powershell
+cd frontend
+docker build -t smartlinks-frontend .
+docker run -p 3000:3000 --env NEXT_PUBLIC_API_URL=http://host.docker.internal:5000/api smartlinks-frontend
+```
+
+Notes:
+
+- When running in Docker compose, the frontend will connect to the backend service exposed by the compose network. The `NEXT_PUBLIC_API_URL` variable should point to the backend API (for local compose it's usually `http://backend:5000/api` or use `http://host.docker.internal:5000/api` when running from a container to reach a host service).
+- Make sure the backend is reachable and CORS allows the frontend origin.
